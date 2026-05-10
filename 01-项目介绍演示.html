@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>超出预期 · 职场三件套 — AI Open Week · AI Ideathon</title>
+<style>
+  :root {
+    /* Background */
+    --bg-deep: #0A0A0F;
+    --bg-soft: #14141C;
+    --bg-light: #FFFFFF;
+
+    /* Text */
+    --text-hi: #FFFFFF;
+    --text-mid: #B4B4C7;
+    --text-low: #6E6E80;
+    --text-dark: #0A0A0F;
+
+    /* Brand */
+    --brand: #FF6B35;
+    --brand-soft: #FFA178;
+    --accent: #7C5CFF;
+    --accent-soft: #A593FF;
+    --success: #4ADE80;
+    --danger: #F87171;
+    --border: rgba(255, 255, 255, 0.08);
+
+    /* Type scale */
+    --fs-hero: clamp(80px, 12vw, 160px);
+    --fs-h1: clamp(48px, 6vw, 96px);
+    --fs-h2: clamp(32px, 4vw, 56px);
+    --fs-lead: clamp(20px, 2vw, 28px);
+    --fs-body: 18px;
+    --fs-small: 14px;
+    --fs-stat: clamp(72px, 10vw, 144px);
+    --fs-label: 13px;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-deep);
+    color: var(--text-hi);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', 'Helvetica Neue', sans-serif;
+    font-feature-settings: 'cv11', 'ss01', 'ss03';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    line-height: 1.4;
+  }
+
+  /* ---------- Deck wrapper ---------- */
+  .deck {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 64px 48px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 2;
+  }
+
+  .slide-inner {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ---------- Animations ---------- */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes drift {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(40px, -30px) scale(1.05); }
+    100% { transform: translate(0, 0) scale(1); }
+  }
+
+  @keyframes drift2 {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(-50px, 40px) scale(1.08); }
+    100% { transform: translate(0, 0) scale(1); }
+  }
+
+  .slide.active .anim {
+    animation: fadeUp 0.8s ease both;
+  }
+  .slide.active .anim-d1 { animation-delay: 0.1s; }
+  .slide.active .anim-d2 { animation-delay: 0.25s; }
+  .slide.active .anim-d3 { animation-delay: 0.4s; }
+  .slide.active .anim-d4 { animation-delay: 0.55s; }
+  .slide.active .anim-d5 { animation-delay: 0.7s; }
+
+  /* ---------- Glow blobs ---------- */
+  .glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 1;
+    will-change: transform;
+  }
+
+  .glow-orange {
+    background: radial-gradient(circle, var(--brand) 0%, transparent 70%);
+  }
+  .glow-purple {
+    background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+  }
+  .glow-green {
+    background: radial-gradient(circle, var(--success) 0%, transparent 70%);
+  }
+
+  /* ---------- Common atoms ---------- */
+  .label {
+    font-size: var(--fs-label);
+    color: var(--text-mid);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 500;
+    display: inline-block;
+  }
+
+  .label-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 48px;
+  }
+
+  .label-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--brand);
+    box-shadow: 0 0 12px var(--brand);
+  }
+
+  h1.hero {
+    font-size: var(--fs-hero);
+    font-weight: 200;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+    color: var(--text-hi);
+  }
+
+  h1.h1 {
+    font-size: var(--fs-h1);
+    font-weight: 200;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    color: var(--text-hi);
+  }
+
+  h2.h2 {
+    font-size: var(--fs-h2);
+    font-weight: 300;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    color: var(--text-hi);
+  }
+
+  .lead {
+    font-size: var(--fs-lead);
+    color: var(--text-mid);
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  .body {
+    font-size: var(--fs-body);
+    color: var(--text-mid);
+    line-height: 1.6;
+    font-weight: 400;
+  }
+
+  .small {
+    font-size: var(--fs-small);
+    color: var(--text-low);
+  }
+
+  .stat {
+    font-size: var(--fs-stat);
+    font-weight: 200;
+    letter-spacing: -0.045em;
+    line-height: 0.9;
+    font-feature-settings: 'tnum';
+  }
+
+  .accent-orange { color: var(--brand); }
+  .accent-purple { color: var(--accent); }
+  .accent-green  { color: var(--success); }
+  .accent-red    { color: var(--danger); }
+
+  /* ---------- Slide 1 — Cover ---------- */
+  .cover {
+    text-align: center;
+  }
+
+  .cover-sub {
+    color: var(--text-mid);
+    font-size: var(--fs-lead);
+    font-weight: 300;
+    margin-bottom: 24px;
+    letter-spacing: 0.05em;
+  }
+
+  .cover-hero {
+    margin-bottom: 36px;
+  }
+
+  .cover-tag {
+    color: var(--brand);
+    font-size: var(--fs-h2);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+  }
+
+  .cover-tag .a-letter {
+    display: inline-block;
+    font-size: 1.15em;
+    font-weight: 400;
+    transform: translateY(0.04em);
+    margin: 0 0.04em;
+  }
+
+  /* ---------- Slide 2 — Problem ---------- */
+  .problem-cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px;
+    margin-top: 64px;
+  }
+  .problem-col .num {
+    font-size: 14px;
+    color: var(--text-low);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    margin-bottom: 16px;
+  }
+  .problem-col h3 {
+    color: var(--text-hi);
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+  }
+  .problem-col p {
+    color: var(--text-mid);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .stats-row {
+    margin-top: 80px;
+    padding-top: 40px;
+    border-top: 1px solid rgba(255, 107, 53, 0.3);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+  .stat-item .stat-num {
+    font-size: clamp(56px, 7vw, 96px);
+    font-weight: 200;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--brand);
+    font-feature-settings: 'tnum';
+  }
+  .stat-item .stat-cap {
+    color: var(--text-mid);
+    font-size: 15px;
+    margin-top: 12px;
+    font-weight: 400;
+  }
+
+  /* ---------- Slide 3 — Solution ---------- */
+  .solution-title {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .solution-sub {
+    text-align: center;
+    color: var(--text-mid);
+    font-size: var(--fs-lead);
+    margin-bottom: 64px;
+    font-weight: 300;
+  }
+  .solution-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .sol-card {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    position: relative;
+    transition: all 0.3s ease;
+    overflow: hidden;
+  }
+  .sol-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+  .sol-card.center {
+    transform: translateY(-12px);
+    background: rgba(255, 107, 53, 0.04);
+    border-color: rgba(255, 107, 53, 0.2);
+  }
+  .sol-card.center::before {
+    background: var(--brand);
+    opacity: 1;
+    height: 4px;
+  }
+  .sol-card.right::before {
+    background: var(--success);
+  }
+  .sol-card:hover {
+    border-color: rgba(255, 255, 255, 0.18);
+    transform: translateY(-16px);
+  }
+  .sol-card.center:hover {
+    transform: translateY(-20px);
+  }
+  .sol-card .step {
+    font-size: 12px;
+    color: var(--text-low);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    font-weight: 500;
+  }
+  .sol-card h2 {
+    font-size: 32px;
+    font-weight: 500;
+    color: var(--text-hi);
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+  .sol-card p {
+    color: var(--text-mid);
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+    min-height: 96px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    font-size: 12px;
+    color: var(--text-mid);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 100px;
+    font-weight: 400;
+  }
+  .sol-card.center .chip {
+    background: rgba(255, 107, 53, 0.08);
+    border-color: rgba(255, 107, 53, 0.2);
+    color: var(--brand-soft);
+  }
+
+  /* ---------- Slide 4 — Workflow ---------- */
+  .flow-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 80px 0 64px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .flow-node {
+    flex: 1;
+    min-width: 110px;
+    text-align: center;
+    padding: 18px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--text-mid);
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .flow-node.highlight {
+    border-color: rgba(255, 107, 53, 0.4);
+    background: rgba(255, 107, 53, 0.06);
+    color: var(--brand);
+  }
+  .flow-arrow {
+    color: var(--text-low);
+    font-size: 20px;
+    font-weight: 200;
+  }
+
+  .io-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    margin-bottom: 64px;
+  }
+  .io-col .io-label {
+    color: var(--text-low);
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  .io-col .io-content {
+    color: var(--text-hi);
+    font-size: 22px;
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    line-height: 1.4;
+  }
+
+  .quote-line {
+    text-align: center;
+    font-size: clamp(24px, 3vw, 36px);
+    color: var(--text-hi);
+    font-weight: 300;
+    letter-spacing: -0.015em;
+    line-height: 1.4;
+    padding-top: 40px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ---------- Slide 5 — 6 Dimensions ---------- */
+  .dim-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-top: 56px;
+    margin-bottom: 32px;
+  }
+  .dim-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    transition: all 0.3s;
+  }
+  .dim-card:hover {
+    border-color: rgba(255, 107, 53, 0.3);
+    background: rgba(255, 107, 53, 0.04);
+  }
+  .dim-card .dim-no {
+    font-size: 36px;
+    color: var(--text-low);
+    font-weight: 200;
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+  .dim-card h4 {
+    font-size: 19px;
+    color: var(--text-hi);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-bottom: 12px;
+  }
+  .dim-card .dim-list {
+    color: var(--text-mid);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .dim-card .dim-list span {
+    display: block;
+  }
+
+  .dim-foot {
+    text-align: center;
+    color: var(--text-low);
+    font-size: 14px;
+    margin-top: 24px;
+  }
+
+  /* ---------- Slide 6 — Coverage table ---------- */
+  .cov-table {
+    margin-top: 56px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .cov-row {
+    display: grid;
+    grid-template-columns: 180px repeat(3, 1fr);
+    border-bottom: 1px solid var(--border);
+  }
+  .cov-row:last-child { border-bottom: none; }
+  .cov-cell {
+    padding: 28px 24px;
+    color: var(--text-mid);
+    font-size: 15px;
+    line-height: 1.55;
+    border-right: 1px solid var(--border);
+  }
+  .cov-cell:last-child { border-right: none; }
+  .cov-row.head .cov-cell {
+    font-size: 22px;
+    font-weight: 600;
+    padding: 32px 24px;
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .cov-row.head .cov-cell:nth-child(1) {
+    color: var(--text-low);
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .cov-row.head .cov-cell:nth-child(2) { color: var(--brand); }
+  .cov-row.head .cov-cell:nth-child(3) { color: var(--accent); }
+  .cov-row.head .cov-cell:nth-child(4) { color: var(--success); }
+
+  .cov-row .label-cell {
+    color: var(--text-low);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  /* ---------- Slide 7 — Results ---------- */
+  .res-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 56px;
+  }
+  .res-card {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+  }
+  .res-card .res-title {
+    color: var(--text-mid);
+    font-size: 14px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    font-weight: 500;
+  }
+  .res-row {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 16px;
+  }
+  .res-block {
+    flex: 1;
+    text-align: center;
+  }
+  .res-block .res-label {
+    color: var(--text-low);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .res-block .res-num {
+    font-size: clamp(48px, 6vw, 80px);
+    font-weight: 200;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-feature-settings: 'tnum';
+  }
+  .res-block.before .res-num { color: var(--danger); }
+  .res-block.after  .res-num { color: var(--success); }
+  .res-arrow {
+    color: var(--text-low);
+    font-size: 28px;
+    font-weight: 200;
+  }
+  .res-card .res-delta {
+    text-align: center;
+    color: var(--brand);
+    font-size: 15px;
+    font-weight: 500;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    letter-spacing: 0.02em;
+  }
+  .res-foot {
+    text-align: center;
+    color: var(--text-low);
+    font-size: 13px;
+    margin-top: 32px;
+  }
+
+  /* ---------- Slide 8 — Engineering ---------- */
+  .eng-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 56px;
+  }
+  .eng-card {
+    padding: 28px 4px 0 0;
+    border-top: 1px solid var(--border);
+    transition: border-color 0.3s;
+  }
+  .eng-card:hover {
+    border-top-color: var(--brand);
+  }
+  .eng-card .eng-no {
+    color: var(--brand);
+    font-size: 32px;
+    font-weight: 200;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    margin-bottom: 16px;
+    font-feature-settings: 'tnum';
+  }
+  .eng-card h4 {
+    color: var(--text-hi);
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+  .eng-card p {
+    color: var(--text-mid);
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  /* ---------- Slide 9 — Quote ---------- */
+  .quote-page {
+    text-align: center;
+    position: relative;
+  }
+  .quote-mark {
+    font-size: clamp(140px, 16vw, 220px);
+    color: rgba(255, 255, 255, 0.06);
+    font-weight: 200;
+    line-height: 0.7;
+    margin-bottom: 16px;
+    font-family: Georgia, serif;
+  }
+  .quote-main {
+    font-size: clamp(40px, 5.5vw, 84px);
+    color: var(--text-hi);
+    font-weight: 200;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    margin-bottom: 56px;
+  }
+  .quote-sub {
+    font-size: clamp(22px, 2.5vw, 32px);
+    color: var(--brand);
+    font-weight: 300;
+    letter-spacing: -0.015em;
+    margin-bottom: 56px;
+    line-height: 1.4;
+  }
+  .quote-foot {
+    color: var(--text-low);
+    font-size: 15px;
+    line-height: 1.8;
+    font-weight: 400;
+  }
+  .quote-foot .div {
+    margin: 0 12px;
+    color: var(--text-low);
+    opacity: 0.5;
+  }
+
+  /* ---------- Slide 10 — Vision ---------- */
+  .timeline {
+    position: relative;
+    margin-top: 56px;
+    padding-left: 32px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 8px;
+    bottom: 8px;
+    width: 1px;
+    background: var(--border);
+  }
+  .tl-item {
+    position: relative;
+    padding-bottom: 48px;
+  }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-dot {
+    position: absolute;
+    left: -32px;
+    top: 6px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--bg-deep);
+  }
+  .tl-item.done .tl-dot {
+    background: var(--success);
+    border-color: var(--success);
+    box-shadow: 0 0 16px rgba(74, 222, 128, 0.5);
+  }
+  .tl-item.plan .tl-dot {
+    border-color: var(--brand);
+  }
+  .tl-item.future .tl-dot {
+    border-color: var(--accent);
+  }
+  .tl-head {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .tl-ver {
+    font-size: 14px;
+    color: var(--text-low);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+  }
+  .tl-title {
+    font-size: clamp(24px, 3vw, 36px);
+    color: var(--text-hi);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+  }
+  .tl-status {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    color: var(--text-mid);
+    letter-spacing: 0.08em;
+  }
+  .tl-item.done .tl-status {
+    background: rgba(74, 222, 128, 0.1);
+    border-color: rgba(74, 222, 128, 0.3);
+    color: var(--success);
+  }
+  .tl-item.plan .tl-status {
+    border-color: rgba(255, 107, 53, 0.3);
+    color: var(--brand);
+  }
+  .tl-item.future .tl-status {
+    border-color: rgba(124, 92, 255, 0.3);
+    color: var(--accent);
+  }
+  .tl-body {
+    color: var(--text-mid);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .tl-body .row {
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* ---------- Slide 11 — Closing ---------- */
+  .closing {
+    text-align: center;
+  }
+  .closing-hero {
+    margin: 32px 0 40px;
+  }
+  .closing-tag {
+    color: var(--text-mid);
+    font-size: var(--fs-h2);
+    font-weight: 300;
+    letter-spacing: -0.015em;
+    margin-bottom: 56px;
+  }
+  .closing-tag .a-letter {
+    color: var(--brand);
+    display: inline-block;
+    font-size: 1.25em;
+    font-weight: 400;
+    transform: translateY(0.04em);
+    margin: 0 0.05em;
+  }
+  .closing-meta {
+    color: var(--text-mid);
+    font-size: 16px;
+    line-height: 1.8;
+    margin-bottom: 12px;
+    font-weight: 400;
+  }
+  .closing-links {
+    color: var(--text-low);
+    font-size: 14px;
+    letter-spacing: 0.05em;
+  }
+  .closing-links span {
+    margin: 0 10px;
+    opacity: 0.7;
+  }
+  .closing-foot {
+    margin-top: 64px;
+    color: var(--text-low);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  /* ---------- HUD: progress + nav hints ---------- */
+  .hud {
+    position: fixed;
+    z-index: 100;
+    pointer-events: none;
+  }
+  .hud-bottom {
+    bottom: 24px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 32px;
+    font-size: 12px;
+    color: var(--text-low);
+    letter-spacing: 0.12em;
+  }
+  .hud-hint {
+    text-transform: uppercase;
+  }
+  .hud-progress {
+    font-feature-settings: 'tnum';
+    font-weight: 500;
+  }
+  .hud-progress .cur {
+    color: var(--text-hi);
+  }
+
+  .nav-arrow {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-mid);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.3s, background 0.3s;
+    z-index: 100;
+    font-size: 18px;
+    user-select: none;
+  }
+  .deck:hover .nav-arrow {
+    opacity: 0.6;
+  }
+  .nav-arrow:hover {
+    opacity: 1 !important;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .nav-prev { left: 20px; }
+  .nav-next { right: 20px; }
+
+  /* ---------- Hero cover special tweaks ---------- */
+  .cover-bottom-hint {
+    position: absolute;
+    bottom: 64px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: var(--text-low);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    .problem-cols, .solution-cards, .dim-grid, .eng-grid, .res-grid, .stats-row {
+      grid-template-columns: 1fr 1fr;
+    }
+    .cov-row {
+      grid-template-columns: 120px repeat(3, 1fr);
+    }
+    .io-grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .flow-row {
+      flex-direction: column;
+    }
+    .flow-arrow {
+      transform: rotate(90deg);
+    }
+  }
+  @media (max-width: 640px) {
+    .problem-cols, .solution-cards, .dim-grid, .eng-grid, .res-grid, .stats-row {
+      grid-template-columns: 1fr;
+    }
+    .sol-card.center {
+      transform: none;
+    }
+    .cov-row {
+      grid-template-columns: 1fr;
+    }
+    .cov-cell {
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- ====================== Slide 1 — Cover ====================== -->
+  <section class="slide" data-slide="1">
+    <div class="glow glow-orange" style="width: 720px; height: 720px; left: -200px; bottom: -200px; animation: drift 30s ease-in-out infinite;"></div>
+    <div class="glow glow-purple" style="width: 640px; height: 640px; right: -180px; top: -180px; opacity: 0.35; animation: drift2 36s ease-in-out infinite;"></div>
+
+    <div class="slide-inner cover">
+      <div class="anim anim-d1" style="margin-bottom: 80px;">
+        <span class="label">AI OPEN WEEK · AI IDEATHON · 职场提效赛道</span>
+      </div>
+
+      <div class="cover-sub anim anim-d2">职场三件套</div>
+
+      <h1 class="hero cover-hero anim anim-d3">超出预期</h1>
+
+      <div class="cover-tag anim anim-d4">AI 帮你拿 <span class="a-letter">A</span>，不再靠运气</div>
+
+      <div class="cover-bottom-hint anim anim-d5">← →  翻页    ·    F  全屏    ·    ESC  退出</div>
+    </div>
+  </section>
+
+  <!-- ====================== Slide 2 — Problem ====================== -->
+  <section class="slide" data-slide="2">
+    <div class="glow glow-purple" style="width: 600px; height: 600px; right: -150px; top: -150px; opacity: 0.25;"></div>
+
+    <div class="slide-inner">
+      <div class="label-row anim anim-d1">
+        <span class="label-dot"></span>
+        <span class="label">PROBLEM · 职场最稳定的失败循环</span>
+      </div>
+
+      <h1 class="h1 anim anim-d2" style="margin-bottom: 16px;">
+        人的注意力<br/>是有限的
+      </h1>
+
+      <div class="problem-cols anim anim-d3">
+        <div class="problem-col">
+          <div class="num">01</div>
+          <h3>开会听不全</h3>
+          <p>听不到老板真正在意的隐性标准，关键判断错过</p>
+        </div>
+        <div class="problem-col">
+          <div class="num">02</div>
+          <h3>汇报抓不住重点</h3>
+          <p>堆砌的细节反而成了阅读障碍</p>
+        </div>
+        <div class="problem-col">
+          <div class="num">03</div>
+          <h3>呈现千篇一律</h3>
+          <p>好的内容被糟糕的呈现拖累</p>
+        </div>
+      </div>
+
+      <div class="stats-row anim anim-d4">
+        <div class="stat-item">
+          <div class="stat-num">7h</div>
+          <div class="stat-cap">单次汇报准备耗时</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">30%</div>
+          <div class="stat-cap">一次过审率</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">&lt;30%</div>
+          <div class="stat-cap">老板追问命中预判</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== Slide 3 — Solution ====================== -->
+  <section class="slide" data-slide="3">
+    <div class="glow glow-green" style="width: 480px; height: 480px; left: -100px; top: 30%; opacity: 0.18;"></div>
+    <div class="glow glow-orange" style="width: 540px; height: 540px; left: 40%; top: 40%; opacity: 0.22;"></div>
+    <div class="glow glow-purple" style="width: 480px; height: 480px; right: -100px; top: 30%; opacity: 0.2;"></div>
+
+    <div class="slide-inner">
+      <div class="label-row anim anim-d1" style="justify-content: center; margin-bottom: 40px;">
+        <span class="label-dot"></span>
+        <span class="label">SOLUTION · 三层 AI 能力</span>
+      </div>
+
+      <h1 class="h1 solution-title anim anim-d2">
+        从 <span class="accent-red">B</span> 到 <span class="accent-green">A</span> 的最短路径
+      </h1>
+      <div class="solution-sub anim anim-d3">职场三件套围绕绩效跃迁路径设计，形成完整闭环</div>
+
+      <div class="solution-cards">
+        <div class="sol-card left anim anim-d3">
+          <div class="step">STEP 01</div>
+          <h2>理解预期</h2>
+          <p>让 AI 帮你延伸注意力 — 把会议素材消化成 6 维度上级画像</p>
+          <div class="chips">
+            <span class="chip">6 维度</span>
+            <span class="chip">批量画像</span>
+            <span class="chip">增量整合</span>
+          </div>
+        </div>
+
+        <div class="sol-card center anim anim-d4">
+          <div class="step accent-orange">STEP 02</div>
+          <h2>符合预期</h2>
+          <p>用上级的眼睛看一遍自己的材料 — 预判追问、识别风险、把低级错误清零</p>
+          <div class="chips">
+            <span class="chip">追问预判</span>
+            <span class="chip">文档审查</span>
+            <span class="chip">风险识别</span>
+          </div>
+        </div>
+
+        <div class="sol-card right anim anim-d5">
+          <div class="step">STEP 03</div>
+          <h2>超出预期</h2>
+          <p>让事半功倍成为可能 — 88 个组件让汇报呈现真正出彩</p>
+          <div class="chips">
+            <span class="chip">HTML 汇报</span>
+            <span class="chip">88 组件</span>
+            <span class="chip">视觉系统</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== Slide 4 — Workflow ====================== -->
+  <section class="slide" data-slide="4">
+    <div class="slide-inner">
+      <div class="label-row anim anim-d1">
+        <span class="label-dot"></span>
+        <span class="label">WORKFLOW · 完整闭环</span>
+      </div>
+
+      <h1 class="h1 anim anim-d2">从原料到成品的端到端工作流</h1>
+
+      <div class="flow-row anim anim-d3">
+        <div class="flow-node">会议素材</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-node highlight">6 维度画像</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-node">文档审查</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-node">追问预判</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-node highlight">HTML 汇报</div>
+      </div>
+
+      <div class="io-grid anim anim-d4">
+        <div class="io-col">
+          <div class="io-label">输入</div>
+          <div class="io-content">1 份会议转写稿(~4000 字)</div>
+        </div>
+        <div class="io-col">
+          <div class="io-label">输出</div>
+          <div class="io-content">30 条画像 · 12 项追问预判 · 1 份 HTML 汇报</div>
+        </div>
+      </div>
+
+      <div class="quote-line anim anim-d5">
+        其他 AI 工具是单点能力，我们做的是<span class="accent-orange">工作流级整合</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== Slide 5 — 6 Dimensions ====================== -->
+  <section class="slide" data-slide="5">
+    <div class="glow glow-orange" style="width: 520px; height: 520px; right: -120px; bottom: -120px; opacity: 0.18;"></div>
+
+    <div class="slide-inner">
+      <div class="label-row anim anim-d1">
+        <span class="label-dot"></span>
+        <span class="label">CORE IP · 6 维度画像</span>
+      </div>
+
+      <h1 class="h1 anim anim-d2" style="margin-bottom: 16px;">把老板的隐性知识结构化</h1>
+      <div class="lead anim anim-d2" style="margin-bottom: 24px;">
+        skill 间的接口契约 — 理解预期的输出格式 = 符合预期的输入格式
+      </div>
+
+      <div class="dim-grid anim anim-d3">
+        <div class="dim-card">
+          <div class="dim-no">①</div>
+          <h4>思维层</h4>
+          <div class="dim-list">
+            <span>框架先于执行</span>
+            <span>分层拆解</span>
+          </div>
+        </div>
+        <div class="dim-card">
+          <div class="dim-no">②</div>
+          <h4>标准层</h4>
+          <div class="dim-list">
+            <span>满意 / 不满信号</span>
+            <span>汇报标准</span>
+          </div>
+        </div>
+        <div class="dim-card">
+          <div class="dim-no">③</div>
+          <h4>互动层</h4>
+          <div class="dim-list">
+            <span>提问 / 打断模式</span>
+            <span>情绪触发</span>
+          </div>
+        </div>
+        <div class="dim-card">
+          <div class="dim-no">④</div>
+          <h4>表达层</h4>
+          <div class="dim-list">
+            <span>高频词</span>
+            <span>禁忌表达</span>
+          </div>
+        </div>
+        <div class="dim-card">
+          <div class="dim-no">⑤</div>
+          <h4>战略层</h4>
+          <div class="dim-list">
+            <span>战略原则</span>
+            <span>人才观</span>
+          </div>
+        </div>
+        <div class="dim-card">
+          <div class="dim-no">⑥</div>
+          <h4>价值取向层</h4>
+          <div class="dim-list">
+            <span>权衡偏好</span>
+            <span>价值底线</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dim-foot anim anim-d4">
+        覆盖产品 / 业务 / 运营三类互联网中层管理者的共性
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== Slide 6 — Coverage ====================== -->
+  <section class="slide" data-slide="6">
+    <div class="slide-inner">
+      <div class="label-row anim anim-d1">
+        <span class="label-dot"></span>
+        <span class="label">COVERAGE · 三类管理者</span>
+      </div>
+
+      <h1 class="h1 anim anim-d2">一份画像，三种视角</h1>
+
+      <div class="cov-table anim anim-d3">
+        <div class="cov-row head">
+          <div class="cov-cell">维度</div>
+          <div class="cov-cell">产品老板</div>
+          <div class="cov-cell">业务老板</div>
+          <div class="cov-cell">运营老板</div>
+        </div>
+        <div class="cov-row">
+          <div class="cov-cell label-cell">核心关注</div>
+          <div class="cov-cell">框架 / 用户价值 / 体验</div>
+          <div class="cov-cell">GMV / 毛利 / 客户结构</div>
+          <div class="cov-cell">漏斗 / 渠道 / 分层动作</div>
+        </div>
+        <div class="cov-row">
+          <div class="cov-cell label-cell">高频追问</div>
+          <div class="cov-cell">假设 / 验证 / 差异化</div>
+          <div class="cov-cell">单位经济 / 节奏</div>
+          <div class="cov-cell">转化率 / CAC / LTV</div>
+        </div>
+        <div class="cov-row">
+          <div class="cov-cell label-cell">底线红线</div>
+          <div class="cov-cell">体验 / 数据真实性</div>
+          <div class="cov-cell">兑现承诺 / 增量真实</div>
+          <div class="cov-cell">触达口径 / 客户分层</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== Slide 7 — Results ====================== -->
+  <section class="slide" data-slide="7">
+    <div class="glow glow-orange" style="width: 560px; height: 560px; right: -140px; bottom: -140px; opacity: 0.22;"></div>
+
+    <div class="slide-inner">
+      <div class="label-row anim anim-d1">
+        <span class="label-dot"></span>
+        <span class="label">RESULTS · BEFORE VS AFTER</span>
+      </div>
+
+      <h1 class="h1 anim anim-d2">用三件套的实际效果</h1>
+
+      <div class="res-grid">
+        <div class="res-card anim anim-d3">
+          <div class="res-title">单次汇报准备</div>
+          <div class="res-row">
+            <div class="res-block before">
+              <div class="res-label">Before</div>
+              <div class="res-num">7h</div>
+            </div>
+            <span class="res-arrow">→</span>
+            <div class="res-block after">
+              <div class="res-label">After</div>
+              <div class="res-num">3h</div>
+            </div>
+          </div>
+          <div class="res-delta">节省 ~57%</div>
+        </div>
+
+        <div class="res-card anim anim-d3">
+          <div class="res-title">一次过审率</div>
+          <div class="res-row">
+            <div class="res-block before">
+              <div class="res-label">Before</div>
+              <div class="res-num">30%</div>
+            </div>
+            <span class="res-arrow">→</span>
+            <div class="res-block after">
+              <div class="res-label">After</div>
+              <div class="res-num">70%</div>
+            </div>
+          </div>
+          <div class="res-delta">提升 2.3x</div>
+        </div>
+
+        <div class="res-card anim anim-d4">
+          <div class="res-title">追问命中预判</div>
+          <div class="res-row">
+            <div class="res-block before">
+              <div class="res-label">Before</div>
+              <div class="res-num">30%</div>
+            </div>
+            <span class="res-arrow">→</span>
+            <div class="res-block after">
+              <div class="res-label">After</div>
+              <div class="res-num">75%</div>
+            </div>
+          </div>
+          <div class="res-delta">提升 2.5x</div>
+        </div>
+
+        <div class="res-card anim anim-d4">
+          <div class="res-title">现场被打断</div>
+          <div class="res-row">
+            <div class="res-block before">
+              <div class="res-label">Before</div>
+              <div class="res-num">5-8</div>
+            </div>
+            <span class="res-arrow">→</span>
+            <div class="res-block after">
+              <div class="res-label">After</div>
+              <div class="res-num">1-2</div>
+            </div>
+          </div>
+          <div class="res-delta">减少 ~75%</div>
+        </div>
+      </div>
+
+      <div class="res-foot anim anim-d5">数据基于内部使用过程的合理估算，实际效果因素材质量而异</div>
+    </div>
+  </section>
+
+  <!-- ====================== Slide 8 — Engineering ====================== -->
+  <section class="slide" data-slide="8">
+    <div class="slide-inner">
+      <div class="label-row anim anim-d1">
+        <span class="label-dot"></span>
+        <span class="label">ENGINEERING · 工程深度</span>
+      </div>
+
+      <h1 class="h1 anim anim-d2" style="margin-bottom: 16px;">不止是 prompt 套娃</h1>
+      <div class="lead anim anim-d2">六个超越同类工具的工程亮点</div>
+
+      <div class="eng-grid">
+        <div class="eng-card anim anim-d3">
+          <div class="eng-no">01</div>
+          <h4>6 维度画像作为接口契约</h4>
+          <p>skill 间的标准 schema，实现工作流级解耦</p>
+        </div>
+        <div class="eng-card anim anim-d3">
+          <div class="eng-no">02</div>
+          <h4>并发安全的批量处理</h4>
+          <p>fcntl.flock 文件锁 + 原子写，多终端并发支持</p>
+        </div>
+        <div class="eng-card anim anim-d3">
+          <div class="eng-no">03</div>
+          <h4>子 Agent 类型化并行</h4>
+          <p>analyst 类型分析 + general 类型整合，3x 加速</p>
+        </div>
+        <div class="eng-card anim anim-d4">
+          <div class="eng-no">04</div>
+          <h4>老板识别启发式</h4>
+          <p>4 信号综合判断，从依赖固定标识到通用启发式</p>
+        </div>
+        <div class="eng-card anim anim-d4">
+          <div class="eng-no">05</div>
+          <h4>双层用法解决冷启动</h4>
+          <p>通用画像兜底 + 个性化定制，0 成本起步</p>
+        </div>
+        <div class="eng-card anim anim-d4">
+          <div class="eng-no">06</div>
+          <h4>HTML 模板 token 化</h4>
+          <p>88 组件 + 设计 token + 自动校验脚本</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== Slide 9 — Quote ====================== -->
+  <section class="slide" data-slide="9" style="background: #07070C;">
+    <div class="glow glow-orange" style="width: 720px; height: 720px; left: 50%; top: 50%; transform: translate(-50%, -50%); opacity: 0.18;"></div>
+
+    <div class="slide-inner quote-page">
+      <div class="quote-mark anim anim-d1">"</div>
+      <div class="quote-main anim anim-d2">
+        名字本身<br/>就是使用场景
+      </div>
+      <div class="quote-sub anim anim-d3">
+        理解预期、符合预期、超出预期，对应职场交付的三道关口
+      </div>
+      <div class="quote-foot anim anim-d4">
+        先读懂标准，再把内容做到达标，最后稳定生成可汇报的呈现
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== Slide 10 — Vision ====================== -->
+  <section class="slide" data-slide="10">
+    <div class="slide-inner">
+      <div class="label-row anim anim-d1">
+        <span class="label-dot"></span>
+        <span class="label">VISION · 长期愿景</span>
+      </div>
+
+      <h1 class="h1 anim anim-d2">从三件套到四件套</h1>
+
+      <div class="timeline anim anim-d3">
+        <div class="tl-item done">
+          <div class="tl-dot"></div>
+          <div class="tl-head">
+            <span class="tl-ver">V1.0</span>
+            <span class="tl-title">超出预期(三件套)</span>
+            <span class="tl-status">已完成</span>
+          </div>
+          <div class="tl-body">
+            <span class="row">理解 → 符合 → 超出</span>
+            <span class="row">AI 帮你拿 A</span>
+          </div>
+        </div>
+        <div class="tl-item plan">
+          <div class="tl-dot"></div>
+          <div class="tl-head">
+            <span class="tl-ver">V2.0</span>
+            <span class="tl-title">超越预期(第四件套)</span>
+            <span class="tl-status">规划中</span>
+          </div>
+          <div class="tl-body">
+            <span class="row">AI 帮你看见老板自己也没看清的方向</span>
+            <span class="row">从被动符合到主动定义</span>
+          </div>
+        </div>
+        <div class="tl-item future">
+          <div class="tl-dot"></div>
+          <div class="tl-head">
+            <span class="tl-ver">V N</span>
+            <span class="tl-title">AI 时代的职场心智外挂</span>
+            <span class="tl-status">最终愿景</span>
+          </div>
+          <div class="tl-body">
+            <span class="row">把"师傅带徒弟 3 个月"压缩到"读画像 1 小时"</span>
+            <span class="row">让组织的隐性知识成为可继承的资产</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== Slide 11 — Closing ====================== -->
+  <section class="slide" data-slide="11">
+    <div class="glow glow-orange" style="width: 800px; height: 800px; left: 50%; top: 50%; transform: translate(-50%, -50%); opacity: 0.22;"></div>
+    <div class="glow glow-purple" style="width: 600px; height: 600px; left: 20%; bottom: -200px; opacity: 0.15;"></div>
+
+    <div class="slide-inner closing">
+      <div class="anim anim-d1" style="margin-bottom: 24px;">
+        <span class="label">AI OPEN WEEK · 职场提效赛道</span>
+      </div>
+
+      <h1 class="hero closing-hero anim anim-d2">超出预期</h1>
+
+      <div class="closing-tag anim anim-d3">
+        AI 帮你拿 <span class="a-letter">A</span>，不再靠运气
+      </div>
+
+      <div class="closing-foot anim anim-d5">@ 2026 AI Open Week · AI Ideathon</div>
+    </div>
+  </section>
+
+</div>
+
+<!-- HUD -->
+<div class="hud hud-bottom">
+  <div class="hud-hint">超出预期 · 职场三件套</div>
+  <div class="hud-progress"><span class="cur" id="curPage">01</span> <span style="opacity:.4">/</span> <span id="totalPage">11</span></div>
+</div>
+
+<div class="nav-arrow nav-prev" id="navPrev">‹</div>
+<div class="nav-arrow nav-next" id="navNext">›</div>
+
+<script>
+  (function() {
+    const slides = document.querySelectorAll('.slide');
+    const total = slides.length;
+    const curEl = document.getElementById('curPage');
+    const totalEl = document.getElementById('totalPage');
+    totalEl.textContent = String(total).padStart(2, '0');
+
+    let current = 1;
+
+    function readHash() {
+      const m = location.hash.match(/page=(\d+)/);
+      if (m) {
+        const n = parseInt(m[1], 10);
+        if (n >= 1 && n <= total) return n;
+      }
+      return 1;
+    }
+
+    function writeHash(n) {
+      history.replaceState(null, '', '#page=' + n);
+    }
+
+    function go(n) {
+      if (n < 1) n = 1;
+      if (n > total) n = total;
+      if (n === current && document.querySelector('.slide.active')) return;
+      slides.forEach(s => s.classList.remove('active'));
+      const target = document.querySelector('[data-slide="' + n + '"]');
+      if (target) target.classList.add('active');
+      current = n;
+      curEl.textContent = String(n).padStart(2, '0');
+      writeHash(n);
+    }
+
+    function next() { go(current + 1); }
+    function prev() { go(current - 1); }
+    function first() { go(1); }
+    function last() { go(total); }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+
+    document.addEventListener('keydown', function(e) {
+      switch (e.key) {
+        case 'ArrowRight':
+        case 'PageDown':
+        case ' ':
+          e.preventDefault();
+          next();
+          break;
+        case 'ArrowLeft':
+        case 'PageUp':
+          e.preventDefault();
+          prev();
+          break;
+        case 'Home':
+          e.preventDefault();
+          first();
+          break;
+        case 'End':
+          e.preventDefault();
+          last();
+          break;
+        case 'f':
+        case 'F':
+          e.preventDefault();
+          toggleFullscreen();
+          break;
+        case 'Escape':
+          if (document.fullscreenElement) {
+            document.exitFullscreen?.();
+          }
+          break;
+      }
+    });
+
+    document.getElementById('deck').addEventListener('click', function(e) {
+      if (e.target.closest('.nav-arrow')) return;
+      const x = e.clientX;
+      const w = window.innerWidth;
+      if (x > w * 0.5) {
+        next();
+      } else {
+        prev();
+      }
+    });
+
+    document.getElementById('navPrev').addEventListener('click', function(e) {
+      e.stopPropagation();
+      prev();
+    });
+    document.getElementById('navNext').addEventListener('click', function(e) {
+      e.stopPropagation();
+      next();
+    });
+
+    window.addEventListener('hashchange', function() {
+      go(readHash());
+    });
+
+    go(readHash());
+  })();
+</script>
+
+</body>
+</html>

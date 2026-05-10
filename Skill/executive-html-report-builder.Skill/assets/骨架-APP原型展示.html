@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 任务管家 · APP 原型展示</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components-shared.css">
+<style>
+/* Design Tokens 引自 tokens.css（唯一真相源） */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  color: var(--ink-1);
+  background: var(--bg-stage);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   Stage（手机壳横排展示区域）
+   ========================================================================== */
+#root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 56px;
+  padding: 64px;
+  transform-origin: center center;
+  transition: transform 0.3s ease;
+}
+
+.phone-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: opacity 0.25s ease;
+}
+
+/* ==========================================================================
+   手机壳（390×844 完整真机尺寸）
+   ========================================================================== */
+.phone-shell {
+  width: var(--phone-w);
+  height: var(--phone-h);
+  background: var(--phone-frame);
+  border-radius: var(--phone-radius);
+  padding: var(--phone-padding);
+  box-shadow: var(--shadow-phone);
+  position: relative;
+  flex-shrink: 0;
+  transition: box-shadow 0.25s ease;
+  overflow: hidden;
+}
+
+/* hover 长出金属边效果（设备物质化） */
+.phone-wrapper:hover .phone-shell {
+  box-shadow: var(--shadow-phone-hover);
+}
+
+/* 失焦时其他手机壳变淡 */
+#root:hover .phone-wrapper:not(:hover) {
+  opacity: 0.45;
+}
+
+.phone-screen {
+  width: 100%;
+  height: 100%;
+  background: var(--bg-page);
+  border-radius: var(--phone-screen-radius);
+  overflow: hidden;
+  position: relative;
+}
+
+.dynamic-island {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--phone-island-w);
+  height: var(--phone-island-h);
+  background: var(--phone-frame);
+  border-radius: 20px;
+  z-index: 10;
+}
+
+.home-indicator {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 130px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(0,0,0,0.2);
+  z-index: 10;
+}
+
+/* 状态栏（可选） */
+.status-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 32px 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-1);
+  z-index: 5;
+}
+.status-bar-time { font-variant-numeric: tabular-nums; }
+.status-bar-icons { display: flex; gap: 5px; align-items: center; }
+.status-bar-icons svg { width: 14px; height: 14px; }
+
+/* 内容滚动区 */
+.phone-content {
+  position: absolute;
+  top: 54px;
+  bottom: 78px;
+  left: 0;
+  right: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 16px;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 底部 tab bar */
+.tab-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 78px;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-around;
+  padding: 8px 16px 0;
+  z-index: 5;
+}
+.tab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  color: var(--ink-3);
+}
+.tab-item.active { color: var(--brand); }
+.tab-item svg { width: 24px; height: 24px; stroke-width: 1.8; }
+
+/* ==========================================================================
+   手机壳下方主副标题
+   ========================================================================== */
+.phone-label-main {
+  margin-top: 24px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink-1);
+  letter-spacing: -0.2px;
+  text-align: center;
+}
+.phone-label-sub {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--ink-3);
+  text-align: center;
+  font-weight: 400;
+}
+
+/* ==========================================================================
+   手机内 demo 卡片（参考 APP 样式 Baseline）
+   ========================================================================== */
+.demo-h1 {
+  font-size: var(--fs-phone-title);
+  font-weight: 700;
+  color: var(--ink-1);
+  margin: 16px 0 12px;
+  letter-spacing: -0.3px;
+}
+.demo-section-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-3);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin: 16px 4px 8px;
+}
+
+/* TripCardCompact - 已完成行程 */
+.trip-card {
+  background: var(--bg-page);
+  border-radius: var(--radius-xl);
+  padding: 14px;
+  margin-bottom: 8px;
+  box-shadow: var(--shadow-subtle);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.trip-time {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  min-width: 52px;
+}
+.trip-info { flex: 1; min-width: 0; }
+.trip-route { font-size: 14px; font-weight: 600; color: var(--ink-1); }
+.trip-meta { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+.trip-status {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--bg-warm);
+  color: var(--ink-3);
+  flex-shrink: 0;
+}
+
+/* TripCardPredicted - AI 预测虚拟卡 */
+.predict-card {
+  background: var(--bg-page);
+  border: 1.5px dashed var(--brand);
+  border-radius: var(--radius-xl);
+  padding: 14px;
+  margin-bottom: 8px;
+  position: relative;
+}
+.predict-card.secondary {
+  border-color: rgba(0,0,0,0.22);
+}
+.predict-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 11px;
+}
+.predict-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--bg-page);
+  border: 1px solid var(--brand);
+  color: var(--brand);
+  font-weight: 600;
+}
+.predict-card.secondary .predict-badge {
+  border-color: var(--ink-3);
+  color: var(--ink-3);
+}
+.predict-reason {
+  flex: 1;
+  margin: 0 8px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.predict-close {
+  width: 14px;
+  height: 14px;
+  color: var(--ink-3);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.predict-content {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.predict-time {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  min-width: 52px;
+}
+.predict-route { flex: 1; }
+.predict-route-title { font-size: 14px; font-weight: 600; color: var(--ink-1); margin-bottom: 4px; }
+.predict-points { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-3); }
+.point-from, .point-to { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.point-from { background: var(--path-start); }
+.point-to { background: var(--brand); }
+.predict-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px dashed var(--border-soft);
+  padding-top: 10px;
+}
+.predict-meta { font-size: 11px; color: var(--ink-3); }
+.predict-cta {
+  background: var(--brand);
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: var(--radius-lg);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(255,107,53,0.25);
+}
+
+/* 已预约大卡 */
+.booked-card {
+  background: var(--bg-page);
+  border-radius: var(--radius-xl);
+  padding: 14px;
+  margin-bottom: 8px;
+  box-shadow: var(--shadow-subtle);
+  display: flex;
+  gap: 12px;
+}
+.booked-tag {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--brand-soft);
+  color: var(--brand-text);
+}
+
+/* ==========================================================================
+   键盘提示 + 全屏（首次出现 4s 后淡出）
+   ========================================================================== */
+.keyboard-hint {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+  color: var(--ink-3);
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(8px);
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  z-index: 100;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+.keyboard-hint kbd {
+  display: inline-block;
+  font-family: inherit;
+  font-size: 11px;
+  padding: 2px 6px;
+  background: rgba(0,0,0,0.06);
+  border-radius: 4px;
+  margin: 0 2px;
+}
+.keyboard-hint.hidden { opacity: 0; }
+
+.fullscreen-hint {
+  position: fixed;
+  right: 16px;
+  bottom: 12px;
+  font-size: 11px;
+  color: rgba(0,0,0,0.32);
+  pointer-events: none;
+  z-index: 100;
+}
+
+/* ==========================================================================
+   响应式：手机视口（≤768px）变成"真实 APP 跑在 iPhone 上"心智
+   去手机壳外底、去 label，截图填满视口，左右滑动切场景
+   ========================================================================== */
+@media (max-width: 768px) {
+  html, body {
+    display: block;
+    width: 100vw;
+    height: 100dvh;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    background: #fff;
+  }
+  #root {
+    flex-direction: row;
+    gap: 0;
+    padding: 0;
+    width: max-content;
+    height: 100dvh;
+    transform: none !important;
+  }
+  .phone-wrapper {
+    width: 100vw;
+    height: 100dvh;
+    padding: 0;
+    display: block;
+    flex: 0 0 100vw;
+    scroll-snap-align: start;
+    opacity: 1 !important;
+  }
+  .phone-shell {
+    width: 100vw !important;
+    height: 100dvh !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  .phone-screen { border-radius: 0 !important; }
+  .phone-label-main, .phone-label-sub, .keyboard-hint, .fullscreen-hint { display: none; }
+}
+
+@media print {
+  /* ====== 隐藏交互装饰 ====== */
+  .keyboard-hint, .fullscreen-hint { display: none !important; }
+
+  /* ====== 排版：横向 A4 一页排所有手机壳 ====== */
+  @page { size: A4 landscape; margin: 10mm; }
+  body { background: #fff !important; }
+
+  /* ====== 手机壳浮起阴影简化（避免深墨色块） ====== */
+  .phone-shell { box-shadow: 0 0 0 1px var(--ink-3) !important; }
+  #root:hover .phone-wrapper:not(:hover) { opacity: 1 !important; }
+}
+</style>
+</head>
+<body class="scope-doc">
+
+<div id="root">
+
+  <!-- ============== Phone 1：平常日 ============== -->
+  <div class="phone-wrapper">
+    <div class="phone-shell">
+      <div class="phone-screen">
+        <div class="dynamic-island"></div>
+        <div class="status-bar">
+          <span class="status-bar-time">9:41</span>
+          <span class="status-bar-icons">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 22h20V2L2 22z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="11" width="2" height="2"/><rect x="7" y="9" width="2" height="4"/><rect x="12" y="6" width="2" height="7"/><rect x="17" y="3" width="2" height="10"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><rect x="4" y="9" width="14" height="6" fill="currentColor"/></svg>
+          </span>
+        </div>
+
+        <div class="phone-content">
+          <div class="demo-h1">今日任务</div>
+
+          <div class="demo-section-label">进行中</div>
+          <div class="trip-card">
+            <div class="trip-time">09:30</div>
+            <div class="trip-info">
+              <div class="trip-route">整理 Q4 复盘材料</div>
+              <div class="trip-meta">3 小时 · 自动调度</div>
+            </div>
+            <div class="trip-status">进行中</div>
+          </div>
+
+          <div class="demo-section-label">AI 推荐</div>
+          <div class="predict-card">
+            <div class="predict-header">
+              <div class="predict-badge">
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg>
+                重要
+              </div>
+              <span class="predict-reason">老板最近 3 次会议都在追</span>
+            </div>
+            <div class="predict-content">
+              <div class="predict-time">14:00</div>
+              <div class="predict-route">
+                <div class="predict-route-title">提交 Q1 OKR 初稿</div>
+                <div class="predict-points"><span class="point-from"></span>草稿<span style="margin: 0 4px;">→</span><span class="point-to"></span>提交</div>
+              </div>
+            </div>
+            <div class="predict-actions">
+              <span class="predict-meta">预计 90 分钟</span>
+              <button class="predict-cta">立即开始</button>
+            </div>
+          </div>
+
+          <div class="predict-card secondary">
+            <div class="predict-header">
+              <div class="predict-badge">
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg>
+                可延后
+              </div>
+              <span class="predict-reason">本周内完成即可</span>
+            </div>
+            <div class="predict-content">
+              <div class="predict-time">明日</div>
+              <div class="predict-route">
+                <div class="predict-route-title">回复跨部门邮件</div>
+                <div class="predict-points"><span class="point-from"></span>4 封<span style="margin: 0 4px;">→</span><span class="point-to"></span>已读</div>
+              </div>
+            </div>
+            <div class="predict-actions">
+              <span class="predict-meta">预计 25 分钟</span>
+              <button class="predict-cta">让 AI 起草</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-bar">
+          <div class="tab-item active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            首页
+          </div>
+          <div class="tab-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>
+            任务
+          </div>
+          <div class="tab-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            对话
+          </div>
+          <div class="tab-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></svg>
+            我的
+          </div>
+        </div>
+
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+    <div class="phone-label-main">首页</div>
+    <div class="phone-label-sub">今日任务一览 · AI 智能调度</div>
+  </div>
+
+  <!-- ============== Phone 2：对话页 ============== -->
+  <div class="phone-wrapper">
+    <div class="phone-shell">
+      <div class="phone-screen">
+        <div class="dynamic-island"></div>
+        <div class="status-bar">
+          <span class="status-bar-time">9:41</span>
+          <span class="status-bar-icons">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 22h20V2L2 22z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="11" width="2" height="2"/><rect x="7" y="9" width="2" height="4"/><rect x="12" y="6" width="2" height="7"/><rect x="17" y="3" width="2" height="10"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><rect x="4" y="9" width="14" height="6" fill="currentColor"/></svg>
+          </span>
+        </div>
+
+        <div class="phone-content">
+          <div class="demo-h1">和 AI 对话</div>
+
+          <div class="demo-section-label">最新对话</div>
+          <div class="trip-card" style="background: var(--brand-soft);">
+            <div class="trip-time">10:00</div>
+            <div class="trip-info">
+              <div class="trip-route">"帮我整理周报草稿"</div>
+              <div class="trip-meta">已生成 · 3 段结构化内容</div>
+            </div>
+            <div class="trip-status" style="background: var(--brand); color: #fff;">已完成</div>
+          </div>
+
+          <div class="demo-section-label">AI 主动提醒</div>
+          <div class="predict-card">
+            <div class="predict-header">
+              <div class="predict-badge">
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg>
+                提醒
+              </div>
+              <span class="predict-reason">14 点汇报前 30 分钟提醒</span>
+            </div>
+            <div class="predict-content">
+              <div class="predict-time">13:30</div>
+              <div class="predict-route">
+                <div class="predict-route-title">提前回顾 OKR 初稿要点</div>
+                <div class="predict-points"><span class="point-from"></span>草稿<span style="margin: 0 4px;">→</span><span class="point-to"></span>陈述</div>
+              </div>
+            </div>
+            <div class="predict-actions">
+              <span class="predict-meta">3 个关键论点 · 1 张数据图</span>
+              <button class="predict-cta">查看</button>
+            </div>
+          </div>
+
+          <div class="trip-card" style="margin-top: 12px;">
+            <div class="trip-time">11:30</div>
+            <div class="trip-info">
+              <div class="trip-route">"客户邮件应该怎么回?"</div>
+              <div class="trip-meta">3 个回复版本 · 待选择</div>
+            </div>
+            <div class="trip-status">待选择</div>
+          </div>
+        </div>
+
+        <div class="tab-bar">
+          <div class="tab-item active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            首页
+          </div>
+          <div class="tab-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>
+            任务
+          </div>
+          <div class="tab-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            对话
+          </div>
+          <div class="tab-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></svg>
+            我的
+          </div>
+        </div>
+
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+    <div class="phone-label-main">对话页</div>
+    <div class="phone-label-sub">自然语言下指令 · AI 主动提醒</div>
+  </div>
+
+  <!-- ============== Phone 3：任务详情页 ============== -->
+  <div class="phone-wrapper">
+    <div class="phone-shell">
+      <div class="phone-screen">
+        <div class="dynamic-island"></div>
+        <div class="status-bar">
+          <span class="status-bar-time">9:41</span>
+          <span class="status-bar-icons">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 22h20V2L2 22z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="11" width="2" height="2"/><rect x="7" y="9" width="2" height="4"/><rect x="12" y="6" width="2" height="7"/><rect x="17" y="3" width="2" height="10"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><rect x="4" y="9" width="14" height="6" fill="currentColor"/></svg>
+          </span>
+        </div>
+
+        <div class="phone-content">
+          <div class="demo-h1">任务详情</div>
+
+          <div class="demo-section-label">任务概览</div>
+          <div class="booked-card" style="position: relative; background: linear-gradient(135deg, var(--bg-warm) 0%, var(--brand-soft) 100%);">
+            <span class="booked-tag">高优</span>
+            <div class="trip-time">14:00</div>
+            <div class="trip-info">
+              <div class="trip-route">提交 Q1 OKR 初稿</div>
+              <div class="trip-meta">截止今日 · 已拆解 4 个子任务</div>
+            </div>
+          </div>
+
+          <div class="demo-section-label">AI 拆解的子任务</div>
+          <div class="predict-card">
+            <div class="predict-header">
+              <div class="predict-badge">
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg>
+                进行中
+              </div>
+              <span class="predict-reason">已完成 2 / 4</span>
+            </div>
+            <div class="predict-content">
+              <div class="predict-time">第 3 步</div>
+              <div class="predict-route">
+                <div class="predict-route-title">梳理 Q4 数据支撑材料</div>
+                <div class="predict-points"><span class="point-from"></span>数据<span style="margin: 0 4px;">→</span><span class="point-to"></span>图表</div>
+              </div>
+            </div>
+            <div class="predict-actions">
+              <span class="predict-meta">预计 35 分钟</span>
+              <button class="predict-cta">继续</button>
+            </div>
+          </div>
+
+          <div class="predict-card secondary">
+            <div class="predict-header">
+              <div class="predict-badge">
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg>
+                待开始
+              </div>
+              <span class="predict-reason">需依赖前一步完成</span>
+            </div>
+            <div class="predict-content">
+              <div class="predict-time">第 4 步</div>
+              <div class="predict-route">
+                <div class="predict-route-title">汇总三大方向并提交</div>
+                <div class="predict-points"><span class="point-from"></span>整合<span style="margin: 0 4px;">→</span><span class="point-to"></span>提交</div>
+              </div>
+            </div>
+            <div class="predict-actions">
+              <span class="predict-meta">预计 20 分钟</span>
+              <button class="predict-cta">查看大纲</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-bar">
+          <div class="tab-item active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            首页
+          </div>
+          <div class="tab-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>
+            任务
+          </div>
+          <div class="tab-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            对话
+          </div>
+          <div class="tab-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></svg>
+            我的
+          </div>
+        </div>
+
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+    <div class="phone-label-main">任务详情页</div>
+    <div class="phone-label-sub">AI 自动拆解 · 分步骤跟进</div>
+  </div>
+
+  <!-- ============== Phone 4：历史记录页 ============== -->
+  <div class="phone-wrapper">
+    <div class="phone-shell">
+      <div class="phone-screen">
+        <div class="dynamic-island"></div>
+        <div class="status-bar">
+          <span class="status-bar-time">9:41</span>
+          <span class="status-bar-icons">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 22h20V2L2 22z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="11" width="2" height="2"/><rect x="7" y="9" width="2" height="4"/><rect x="12" y="6" width="2" height="7"/><rect x="17" y="3" width="2" height="10"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><rect x="4" y="9" width="14" height="6" fill="currentColor"/></svg>
+          </span>
+        </div>
+
+        <div class="phone-content">
+          <div class="demo-h1">历史记录</div>
+
+          <div class="demo-section-label">本周已完成</div>
+          <div class="predict-card">
+            <div class="predict-header">
+              <div class="predict-badge">
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg>
+                复盘
+              </div>
+              <span class="predict-reason">周三 · 用时 2 小时 18 分</span>
+            </div>
+            <div class="predict-content">
+              <div class="predict-time">已完成</div>
+              <div class="predict-route">
+                <div class="predict-route-title">Q4 季度复盘材料</div>
+                <div class="predict-points"><span class="point-from"></span>大纲<span style="margin: 0 4px;">→</span><span class="point-to"></span>提交</div>
+              </div>
+            </div>
+            <div class="predict-actions">
+              <span class="predict-meta">老板已批阅 · 反馈良好</span>
+              <button class="predict-cta">查看详情</button>
+            </div>
+          </div>
+
+          <div class="predict-card secondary">
+            <div class="predict-header">
+              <div class="predict-badge">
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg>
+                例会
+              </div>
+              <span class="predict-reason">周二 · 用时 45 分</span>
+            </div>
+            <div class="predict-content">
+              <div class="predict-time">已完成</div>
+              <div class="predict-route">
+                <div class="predict-route-title">业务周会发言提纲</div>
+                <div class="predict-points"><span class="point-from"></span>素材<span style="margin: 0 4px;">→</span><span class="point-to"></span>提纲</div>
+              </div>
+            </div>
+            <div class="predict-actions">
+              <span class="predict-meta">AI 起草 + 自审 1 次</span>
+              <button class="predict-cta">查看详情</button>
+            </div>
+          </div>
+
+          <div style="margin-top: 24px; padding: 16px; background: var(--bg-warm); border-radius: var(--radius-xl); text-align: center;">
+            <div style="font-size: 12px; color: var(--ink-3); margin-bottom: 6px;">本周效率</div>
+            <div style="font-size: 14px; color: var(--ink-1); font-weight: 600;">完成 12 项 · 节省 6.3 小时</div>
+          </div>
+        </div>
+
+        <div class="tab-bar">
+          <div class="tab-item active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            首页
+          </div>
+          <div class="tab-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>
+            任务
+          </div>
+          <div class="tab-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            对话
+          </div>
+          <div class="tab-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></svg>
+            我的
+          </div>
+        </div>
+
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+    <div class="phone-label-main">历史记录页</div>
+    <div class="phone-label-sub">完成回顾 · 效率统计</div>
+  </div>
+
+  <!-- ============== Phone 5：AI 对话演示（demo · M08 + P01） ==============
+       适用场景:演示 AI 对话 + 输入态 + 空状态
+       不需要时整个 phone-wrapper 删除即可 -->
+  <div class="phone-wrapper">
+    <div class="phone-shell">
+      <div class="phone-screen">
+        <div class="dynamic-island"></div>
+        <div class="status-bar">
+          <span class="status-bar-time">9:41</span>
+          <span class="status-bar-icons">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 22h20V2L2 22z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="11" width="2" height="2"/><rect x="7" y="9" width="2" height="4"/><rect x="12" y="6" width="2" height="7"/><rect x="17" y="3" width="2" height="10"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><rect x="4" y="9" width="14" height="6" fill="currentColor"/></svg>
+          </span>
+        </div>
+
+        <div class="phone-content">
+          <div class="demo-h1">新建任务</div>
+
+          <!-- M08 typing-indicator: AI 输入中 -->
+          <div class="chat-stage" style="padding: 16px; margin-top: 16px; background: var(--bg-warm); border-radius: var(--radius-xl);">
+            <div class="bubble ai" style="background: var(--bg-page); padding: 10px 14px; border-radius: 14px 14px 14px 4px; margin-bottom: 8px; font-size: 13px;">
+              <p>已收到,我帮你拆解成 4 个子任务并安排到本周。</p>
+            </div>
+            <div class="typing-indicator" aria-label="AI 正在输入">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            </div>
+          </div>
+
+          <!-- P01 empty-state: 历史对话为空 -->
+          <div class="placeholder-state" style="margin-top: 24px; padding: 24px 16px; background: var(--bg-page); border-radius: var(--radius-xl); text-align: center;">
+            <div class="ph-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <div class="ph-title" style="font-size: 14px;">还没有任务</div>
+            <div class="ph-desc" style="font-size: 12px;">说一句"周五前完成 Q1 OKR",AI 会拆解成可执行步骤并自动排期。</div>
+          </div>
+        </div>
+
+        <div class="tab-bar">
+          <div class="tab-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            首页
+          </div>
+          <div class="tab-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>
+            任务
+          </div>
+          <div class="tab-item active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            对话
+          </div>
+          <div class="tab-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></svg>
+            我的
+          </div>
+        </div>
+
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+    <div class="phone-label-main">新建任务</div>
+    <div class="phone-label-sub">自然语言输入 · AI 自动拆解</div>
+  </div>
+
+</div>
+
+<!-- 键盘提示 -->
+<div class="keyboard-hint" id="keyboardHint">
+  <kbd>F</kbd> 全屏播放 · 鼠标 hover 单张手机查看高亮
+</div>
+<div class="fullscreen-hint">按 F 全屏</div>
+
+<script>
+/* ==========================================================================
+   自适应缩放：让 #root 总宽度适配视口
+   ========================================================================== */
+function fitStage() {
+  const root = document.getElementById('root');
+  if (!root) return;
+
+  if (window.innerWidth <= 768) {
+    root.style.transform = 'none';
+    return;
+  }
+
+  // 重置后测量真实尺寸
+  root.style.transform = 'none';
+  const rect = root.getBoundingClientRect();
+  const viewportW = window.innerWidth;
+  const viewportH = window.innerHeight;
+  const scale = Math.min(viewportW / rect.width, viewportH / rect.height, 1);
+  root.style.transform = `scale(${scale})`;
+}
+
+window.addEventListener('load', () => {
+  requestAnimationFrame(() => requestAnimationFrame(fitStage));
+});
+window.addEventListener('resize', fitStage);
+document.addEventListener('fullscreenchange', () => {
+  setTimeout(fitStage, 100);
+});
+
+/* ==========================================================================
+   键盘快捷键：F 全屏
+   ========================================================================== */
+document.addEventListener('keydown', e => {
+  if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
+    e.preventDefault();
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen();
+    } else {
+      document.exitFullscreen();
+    }
+  }
+});
+
+/* 键盘提示 4 秒后淡出 */
+setTimeout(() => {
+  const hint = document.getElementById('keyboardHint');
+  if (hint) hint.classList.add('hidden');
+}, 4000);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>三个 Skill 调用流程 · 超出预期职场三件套</title>
+  <style>
+    :root {
+      --ink-1: #2a2320;
+      --ink-2: #655b52;
+      --ink-3: #9a8c7e;
+      --brand: #ff6b35;
+      --brand-soft: #ffebdd;
+      --blue: #2e86ab;
+      --blue-soft: #e7f3f7;
+      --green: #2e7d6a;
+      --green-soft: #e8f4ef;
+      --violet: #6554c0;
+      --violet-soft: #efecfb;
+      --bg: #faf7f3;
+      --paper: #fff;
+      --line: #e8e2da;
+      --terminal: #17130f;
+      --terminal-2: #241f1a;
+      --code-text: #f7eee8;
+      --muted-code: #b7a89a;
+      --shadow: 0 18px 50px rgba(42, 35, 32, 0.10);
+      --shadow-soft: 0 10px 28px rgba(42, 35, 32, 0.08);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+    html, body { overflow-x: hidden; }
+
+    body {
+      margin: 0;
+      color: var(--ink-1);
+      background:
+        radial-gradient(circle at 14% 8%, rgba(255, 107, 53, 0.12), transparent 28%),
+        linear-gradient(180deg, #fffaf6 0%, var(--bg) 44%, #f1ede7 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      width: min(760px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 38px 0 72px;
+    }
+
+    .hero {
+      min-height: auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 30px;
+      align-items: start;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--paper);
+      box-shadow: var(--shadow-soft);
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .eyebrow-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--brand);
+      box-shadow: 0 0 0 5px var(--brand-soft);
+    }
+
+    h1 {
+      margin: 20px 0 18px;
+      font-size: clamp(40px, 5.6vw, 72px);
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      max-width: 620px;
+      margin: 0;
+      color: var(--ink-2);
+      font-size: clamp(18px, 2vw, 23px);
+      line-height: 1.75;
+    }
+
+    .hero-note {
+      margin-top: 24px;
+      display: grid;
+      gap: 10px;
+      color: var(--ink-2);
+      font-size: 15px;
+    }
+
+    .hero-note strong { color: var(--ink-1); }
+
+    .terminal {
+      width: 100%;
+      background: var(--terminal);
+      color: var(--code-text);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .terminal-bar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 18px;
+      background: var(--terminal-2);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ff5f56;
+    }
+
+    .dot:nth-child(2) { background: #ffbd2e; }
+    .dot:nth-child(3) { background: #27c93f; }
+
+    .terminal-title {
+      color: var(--muted-code);
+      font-size: 12px;
+      font-weight: 800;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .terminal-body {
+      padding: 22px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .prompt-line { margin: 0 0 12px; }
+    .shell { color: #ffb38a; }
+    .user { color: #f9e7d7; }
+    .ai { color: #9bd4ef; }
+    .path { color: #b9f2d0; }
+    .dim { color: var(--muted-code); }
+
+    .terminal-body pre {
+      margin: 10px 0 0;
+      white-space: pre-wrap;
+      font: inherit;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .terminal-block {
+      margin: 0 0 14px;
+      padding: 0 0 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .terminal-block:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .terminal-label {
+      display: inline-flex;
+      margin-bottom: 7px;
+      color: #ffb38a;
+      font-weight: 900;
+    }
+
+    .section {
+      padding-top: 58px;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 24px;
+    }
+
+    .section h2 {
+      margin: 0;
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .section-lead {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 17px;
+    }
+
+    .timeline {
+      position: relative;
+      display: grid;
+      gap: 18px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 25px;
+      top: 28px;
+      bottom: 28px;
+      width: 2px;
+      background: linear-gradient(var(--brand), var(--blue), var(--violet));
+      opacity: 0.32;
+    }
+
+    .step {
+      position: relative;
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .step-num {
+      position: relative;
+      z-index: 1;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--brand);
+      font-weight: 950;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .step:nth-child(2) .step-num { background: var(--blue); }
+    .step:nth-child(3) .step-num { background: var(--green); }
+    .step:nth-child(4) .step-num { background: var(--violet); }
+
+    .step-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 310px);
+      gap: 18px;
+      background: var(--paper);
+      border: 1px solid rgba(232, 226, 218, 0.72);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
+      padding: 18px;
+    }
+
+    .step-main h3 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.25;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 14px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 850;
+      color: var(--ink-2);
+      background: var(--bg);
+      border: 1px solid var(--line);
+    }
+
+    .skill-tag {
+      color: var(--brand);
+      background: var(--brand-soft);
+      border-color: transparent;
+    }
+
+    .step:nth-child(2) .skill-tag { color: var(--blue); background: var(--blue-soft); }
+    .step:nth-child(3) .skill-tag { color: var(--green); background: var(--green-soft); }
+    .step:nth-child(4) .skill-tag { color: var(--violet); background: var(--violet-soft); }
+
+    .step-main p {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 15px;
+    }
+
+    .flow-map {
+      display: grid;
+      gap: 32px;
+      margin-top: 20px;
+    }
+
+    .flow-header {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 32px;
+      color: var(--ink-3);
+      font-size: 13px;
+      font-weight: 950;
+      letter-spacing: 0.04em;
+    }
+
+    .flow-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 32px;
+      min-width: 0;
+    }
+
+    .flow-node {
+      position: relative;
+      min-height: 118px;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--paper);
+      border: 1px solid rgba(232, 226, 218, 0.78);
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      align-content: start;
+      gap: 8px;
+    }
+
+    .flow-node::after {
+      content: "→";
+      position: absolute;
+      right: -24px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-3);
+      font-weight: 950;
+      z-index: 2;
+    }
+
+    .flow-row .flow-node:last-child::after {
+      display: none;
+    }
+
+    .flow-node strong {
+      font-size: 16px;
+      line-height: 1.35;
+    }
+
+    .flow-node p {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .flow-skill {
+      border-color: transparent;
+      color: #fff;
+      background: linear-gradient(135deg, var(--brand), #f28a55);
+    }
+
+    .flow-skill p {
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .flow-skill.blue {
+      background: linear-gradient(135deg, var(--blue), #56a8c8);
+    }
+
+    .flow-skill.green {
+      background: linear-gradient(135deg, var(--green), #57aa91);
+    }
+
+    .scenario-list {
+      display: grid;
+      gap: 34px;
+      margin-top: 24px;
+    }
+
+    .scenario-title {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .scenario-title span {
+      color: var(--brand);
+      font-size: 13px;
+      font-weight: 950;
+      letter-spacing: 0.04em;
+    }
+
+    .scenario-title h3 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.22;
+    }
+
+    .scenario {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .scenario-copy {
+      background: var(--paper);
+      border: 1px solid rgba(232, 226, 218, 0.72);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
+      padding: 20px;
+      display: grid;
+      align-content: start;
+      gap: 12px;
+    }
+
+    .scenario-copy h3 {
+      margin: 0;
+      font-size: 25px;
+      line-height: 1.25;
+    }
+
+    .scenario-copy p {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 15px;
+    }
+
+    .solve-box {
+      margin-top: 4px;
+      border-radius: 14px;
+      background: #fbfaf8;
+      border: 1px solid var(--line);
+      padding: 13px;
+    }
+
+    .solve-box strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 13px;
+    }
+
+    .prompt-box {
+      margin-top: 14px;
+      background: #1e1915;
+      color: var(--code-text);
+      border-radius: 14px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 12.5px;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+
+    .prompt-label {
+      display: block;
+      margin-bottom: 6px;
+      color: #ffb38a;
+      font-weight: 900;
+    }
+
+    .side-box {
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .io-card {
+      border-radius: 14px;
+      background: #fbfaf8;
+      border: 1px solid var(--line);
+      padding: 14px;
+    }
+
+    .io-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--ink-3);
+      font-size: 12px;
+      font-weight: 950;
+    }
+
+    .io-card p {
+      margin: 8px 0 0;
+      color: var(--ink-1);
+      font-size: 14px;
+      line-height: 1.55;
+      font-weight: 720;
+    }
+
+    .file-link {
+      display: inline-flex;
+      margin-top: 10px;
+      color: var(--brand);
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .flow-strip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .file-node {
+      min-height: 98px;
+      border-radius: 14px;
+      padding: 12px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .file-node strong {
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .file-node span {
+      color: var(--ink-3);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .usage-modes {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .mode-card {
+      background: var(--paper);
+      border: 1px solid rgba(232, 226, 218, 0.72);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
+      padding: 20px;
+    }
+
+    .mode-card h3 {
+      margin: 0 0 10px;
+      font-size: 24px;
+    }
+
+    .mode-card p {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 15px;
+    }
+
+    .footer {
+      margin-top: 64px;
+      border-top: 1px solid var(--line);
+      padding-top: 24px;
+      color: var(--ink-3);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 1120px) {
+      .step-card {
+        grid-template-columns: 1fr;
+      }
+
+      .flow-strip {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .page {
+        width: calc(100vw - 24px);
+        max-width: 366px;
+        padding-left: 0;
+        padding-right: 0;
+        padding-top: 24px;
+      }
+
+      h1 {
+        max-width: 340px;
+        font-size: 32px;
+        word-break: break-all;
+      }
+
+      .subtitle,
+      .hero-note,
+      .section-lead,
+      .step-main p,
+      .io-card p {
+        max-width: calc(100vw - 24px);
+        overflow-wrap: anywhere;
+      }
+
+      .hero,
+      .section,
+      .timeline,
+      .section-head,
+      .step-card,
+      .step-main,
+      .side-box {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: visible;
+      }
+
+      .terminal-bar {
+        padding: 0 14px;
+      }
+
+      .terminal-title {
+        max-width: 180px;
+      }
+
+      .terminal-body {
+        padding: 16px;
+        font-size: 12px;
+        word-break: break-all;
+      }
+
+      .terminal,
+      .prompt-box,
+      .io-card,
+      .file-node,
+      .metric {
+        max-width: calc(100vw - 24px);
+      }
+
+      .timeline::before { left: 20px; }
+
+      .step {
+        display: block;
+      }
+
+      .step-num {
+        width: 42px;
+        height: 42px;
+        border-radius: 13px;
+        margin-bottom: 10px;
+      }
+
+      .step-card {
+        padding: 14px;
+        width: 100%;
+      }
+
+      .step-main h3 {
+        font-size: 20px;
+      }
+
+      .flow-strip,
+      .usage-modes {
+        grid-template-columns: 1fr;
+      }
+
+      .flow-row {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .flow-header {
+        display: none;
+      }
+
+      .flow-node::after {
+        right: auto;
+        left: 50%;
+        top: auto;
+        bottom: -22px;
+        transform: translateX(-50%) rotate(90deg);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div>
+        <h1>三个 Skill 的使用场景</h1>
+        <p class="subtitle">
+          当用户手里有会议记录、待汇报内容或改进稿时，三件套分别解决“读懂标准”“审到达标”“稳定可视化”三个问题。待汇报内容先按标准审查和修改，达标后再生成可视化汇报。
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>先看整体流程</h2>
+        <p class="section-lead">左侧是用户已有材料，中间是本次提交的三个 Skill，右侧是 AI 产出和被解决的问题。</p>
+      </div>
+
+      <div class="flow-map">
+        <div class="flow-header">
+          <span>用户手里的材料</span>
+          <span>使用的 Skill</span>
+          <span>AI 产出和解决的问题</span>
+        </div>
+        <div class="flow-row">
+          <a class="flow-node" href="Demo材料/01-模拟基础材料-会议记录.md">
+            <strong>一次或几次会议记录</strong>
+            <p>想知道会议里真正被看重的判断标准。</p>
+          </a>
+          <div class="flow-node flow-skill">
+            <strong>理解预期</strong>
+            <p>提炼会议方法论，沉淀上级画像。</p>
+          </div>
+          <a class="flow-node" href="Demo材料/02-AI输出材料-理解预期-上级画像.md">
+            <strong>上级画像 + 会议方法论</strong>
+            <p>把单次会议重点和长期判断标准都沉淀下来。</p>
+          </a>
+        </div>
+        <div class="flow-row">
+          <a class="flow-node" href="Demo材料/04-模拟基础材料-待汇报方案原稿.md">
+            <strong>一份待汇报内容</strong>
+            <p>不知道质量是否达标，也看不到隐含漏洞。</p>
+          </a>
+          <div class="flow-node flow-skill blue">
+            <strong>符合预期</strong>
+            <p>按上级标准审查并修改内容。</p>
+          </div>
+          <a class="flow-node" href="Demo材料/05-AI输出材料-符合预期-审查建议.md">
+            <strong>审查建议 + 改进方案</strong>
+            <p>补齐缺失内容，把材料改到更适合汇报。</p>
+          </a>
+        </div>
+        <div class="flow-row">
+          <a class="flow-node" href="Demo材料/06-AI输出材料-符合预期-改进方案.md">
+            <strong>一份改进稿</strong>
+            <p>内容已经可讨论，还需要更好的呈现。</p>
+          </a>
+          <div class="flow-node flow-skill green">
+            <strong>超出预期</strong>
+            <p>把方案转成更适合汇报的 HTML 页面。</p>
+          </div>
+          <a class="flow-node" href="Demo材料/07-AI输出材料-超出预期-HTML汇报.html">
+            <strong>HTML 汇报页</strong>
+            <p>让结论、证据和取舍更容易被看到。</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>三个场景怎么调用</h2>
+      </div>
+
+      <div class="scenario-list">
+        <div>
+          <div class="scenario-title">
+            <span>场景一</span>
+            <h3>理解预期：会议方法论提炼与上级画像</h3>
+          </div>
+          <article class="scenario">
+            <div class="scenario-copy">
+              <div class="meta-row">
+                <span class="tag skill-tag">调用 Skill： 理解预期</span>
+                <span class="tag">单次会议 / 多次会议</span>
+              </div>
+              <h3>一次会议看清当下关注点，多次会议沉淀稳定判断标准</h3>
+              <p>只有一次会议记录时，AI 输出会议方法论提炼，把这次会议里的核心观点、关注点和不关注点整理出来。积累多次会议记录后，AI 再抽取更稳定、更通用的上级画像。</p>
+              <div class="solve-box">
+                <strong>解决的问题</strong>
+                <p>从“听完会只剩印象”变成“知道这次会议关注什么，长期又稳定看重什么”。</p>
+              </div>
+            </div>
+            <aside class="terminal">
+              <div class="terminal-bar">
+                <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                <div class="terminal-title">skill run · 理解预期</div>
+              </div>
+              <div class="terminal-body">
+                <div class="terminal-block">
+                  <span class="terminal-label">用户输入</span>
+                  <pre>附件：Demo材料/01-模拟基础材料-会议记录.md
+材料：一次会议记录 / 几次历史会议记录
+
+/理解预期 读取这些会议记录。单次会议先输出会议方法论提炼；如果有多次记录，再沉淀上级长期稳定的 6 维度画像。</pre>
+                </div>
+                <div class="terminal-block">
+                  <span class="terminal-label">AI 回复</span>
+                  <pre>单次会议：提炼核心观点、关注点和不关注点。
+多次会议：识别稳定追问模式，形成可复用画像。
+
+输出：
+Demo材料/02-AI输出材料-理解预期-上级画像.md
+Demo材料/03-AI输出材料-理解预期-会议方法论提炼.md</pre>
+                </div>
+              </div>
+            </aside>
+          </article>
+        </div>
+
+        <div>
+          <div class="scenario-title">
+            <span>场景二</span>
+            <h3>符合预期：方案审查与改写</h3>
+          </div>
+          <article class="scenario">
+            <div class="scenario-copy">
+              <div class="meta-row">
+                <span class="tag skill-tag">调用 Skill： 符合预期</span>
+                <span class="tag">场景：审查并修订方案</span>
+              </div>
+              <h3>用户有一份待汇报材料，想把内容质量再往上提</h3>
+              <p>这个 Skill 加载已沉淀的画像标准，帮助用户审查材料质量，再把高优先级问题落实到改进稿里。</p>
+              <div class="solve-box">
+                <strong>解决的问题</strong>
+                <p>帮助用户看到老板关注点和材料里的漏洞，补齐缺失内容，保证汇报过程中的质量和效果。</p>
+              </div>
+            </div>
+            <aside class="terminal">
+              <div class="terminal-bar">
+                <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                <div class="terminal-title">skill run · 符合预期</div>
+              </div>
+              <div class="terminal-body">
+                <div class="terminal-block">
+                  <span class="terminal-label">用户输入</span>
+                  <pre>附件：Demo材料/04-模拟基础材料-待汇报方案原稿.md
+
+/符合预期 审查这份待汇报材料。请站在上级视角预判追问，指出材料里的缺失内容和质量问题，并按高优先级建议改写。</pre>
+                </div>
+                <div class="terminal-block">
+                  <span class="terminal-label">AI 回复</span>
+                  <pre>发现 12 个高概率追问、4 个明确不达标项。需要补数据口径、拆清楚存量和增量、明确推荐方案。
+
+输出：
+Demo材料/05-AI输出材料-符合预期-审查建议.md
+Demo材料/06-AI输出材料-符合预期-改进方案.md</pre>
+                </div>
+              </div>
+            </aside>
+          </article>
+        </div>
+
+        <div>
+          <div class="scenario-title">
+            <span>场景三</span>
+            <h3>超出预期：HTML 汇报生成</h3>
+          </div>
+          <article class="scenario">
+            <div class="scenario-copy">
+              <div class="meta-row">
+                <span class="tag skill-tag">调用 Skill： 超出预期</span>
+                <span class="tag">场景：生成汇报页面</span>
+              </div>
+              <h3>用户有一份达标内容，想稳定生成可汇报页面</h3>
+              <p>这个 Skill 不追求花哨效果，而是把常用汇报模块和组件沉淀下来，让后续生成的 HTML 汇报稳定、清晰、可复用。</p>
+              <div class="solve-box">
+                <strong>解决的问题</strong>
+                <p>保证可视化汇报的设计效果稳定，避免每次生成都依赖临场发挥。</p>
+              </div>
+            </div>
+            <aside class="terminal">
+              <div class="terminal-bar">
+                <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                <div class="terminal-title">skill run · 超出预期</div>
+              </div>
+              <div class="terminal-body">
+                <div class="terminal-block">
+                  <span class="terminal-label">用户输入</span>
+                  <pre>附件：Demo材料/06-AI输出材料-符合预期-改进方案.md
+
+/超出预期 使用沉淀好的汇报组件，把这份内容生成一份稳定、清晰、适合向上汇报的 HTML 页面。</pre>
+                </div>
+                <div class="terminal-block">
+                  <span class="terminal-label">AI 回复</span>
+                  <pre>已匹配常用汇报模块，保留结论、证据、风险和取舍，生成结构稳定的 HTML 页面。
+
+输出：
+Demo材料/07-AI输出材料-超出预期-HTML汇报.html</pre>
+                </div>
+              </div>
+            </aside>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>串联和解耦都能用</h2>
+        <p class="section-lead">三件套可以按完整链路跑完，也可以只在当前卡点调用其中一个。</p>
+      </div>
+      <div class="usage-modes">
+        <div class="mode-card">
+          <h3>串联使用</h3>
+          <p>会议记录先沉淀画像，画像再进入方案审查，审查后的改进稿最后生成 HTML 汇报。适合完整准备一次重要汇报。</p>
+        </div>
+        <div class="mode-card">
+          <h3>单独调用</h3>
+          <p>只有会议记录时用「理解预期」，只有待汇报内容时用「符合预期」，只有成稿要展示时用「超出预期」。每个 Skill 都能独立解决一个明确问题。</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>超出预期 — 职场三件套</span>
+      <span>调用流程页：02-三个Skill调用流程.html</span>
+    </footer>
+  </main>
+</body>
+</html>
