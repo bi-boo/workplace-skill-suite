@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>超出预期 — 职场三件套 · 赛事提交材料</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 12mm;
+    }
+
+    :root {
+      --ink-1: #251f1b;
+      --ink-2: #655a51;
+      --ink-3: #9a8c7e;
+      --brand: #ff6b35;
+      --brand-soft: #ffebdd;
+      --blue: #2e86ab;
+      --blue-soft: #e7f3f7;
+      --green: #2e7d6a;
+      --green-soft: #e8f4ef;
+      --violet: #6554c0;
+      --violet-soft: #efecfb;
+      --bg: #faf7f3;
+      --paper: #ffffff;
+      --line: #e8e2da;
+      --shadow: 0 14px 38px rgba(42, 35, 32, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink-1);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    a {
+      color: var(--blue);
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .page {
+      background:
+        radial-gradient(circle at 8% 0%, rgba(255, 107, 53, 0.12), transparent 30%),
+        linear-gradient(180deg, #fffaf6 0%, var(--bg) 56%, #f1ede7 100%);
+      min-height: 100vh;
+      padding: 18px;
+    }
+
+    .cover {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+      align-items: center;
+      min-height: 250px;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 28px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--paper);
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 8px 18px rgba(42, 35, 32, 0.08);
+    }
+
+    .badge::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--brand);
+      box-shadow: 0 0 0 4px var(--brand-soft);
+    }
+
+    h1 {
+      margin: 14px 0 10px;
+      font-size: 56px;
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      max-width: 620px;
+      color: var(--ink-2);
+      font-size: 18px;
+      line-height: 1.7;
+    }
+
+    .hero-card {
+      background: var(--paper);
+      border: 1px solid rgba(232, 226, 218, 0.8);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .hero-card h2 {
+      margin: 0 0 12px;
+      font-size: 21px;
+    }
+
+    .flow {
+      display: grid;
+      gap: 9px;
+    }
+
+    .flow-row {
+      display: grid;
+      grid-template-columns: 86px 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border-radius: 14px;
+      background: #fbfaf8;
+      border: 1px solid var(--line);
+    }
+
+    .flow-label {
+      min-height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      background: var(--brand);
+    }
+
+    .flow-row:nth-child(2) .flow-label { background: var(--blue); }
+    .flow-row:nth-child(3) .flow-label { background: var(--green); }
+
+    .flow-row strong {
+      font-size: 14px;
+    }
+
+    .flow-row p {
+      margin: 2px 0 0;
+      color: var(--ink-2);
+      font-size: 12px;
+    }
+
+    .section {
+      background: var(--paper);
+      border: 1px solid rgba(232, 226, 218, 0.86);
+      border-radius: 22px;
+      box-shadow: 0 10px 26px rgba(42, 35, 32, 0.07);
+      padding: 18px;
+      margin-top: 14px;
+      break-inside: avoid;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.25;
+    }
+
+    .limit {
+      white-space: nowrap;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .body-text {
+      margin: 0;
+      color: var(--ink-1);
+      font-size: 16px;
+      font-weight: 620;
+    }
+
+    .solution {
+      font-size: 15px;
+      font-weight: 560;
+      color: var(--ink-1);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .metric {
+      border-radius: 16px;
+      padding: 12px;
+      background: #fbfaf8;
+      border: 1px solid var(--line);
+    }
+
+    .metric-num {
+      font-size: 25px;
+      line-height: 1;
+      font-weight: 950;
+      color: var(--brand);
+    }
+
+    .metric:nth-child(2) .metric-num { color: var(--blue); }
+    .metric:nth-child(3) .metric-num { color: var(--green); }
+    .metric:nth-child(4) .metric-num { color: var(--violet); }
+
+    .metric p {
+      margin: 8px 0 0;
+      color: var(--ink-2);
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .shot {
+      display: grid;
+      grid-template-columns: 1fr 210px;
+      gap: 14px;
+      align-items: stretch;
+      padding: 12px;
+      border-radius: 18px;
+      background: #fbfaf8;
+      border: 1px solid var(--line);
+      break-inside: avoid;
+    }
+
+    .shot img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 12px;
+      border: 1px solid rgba(0,0,0,0.06);
+      background: #fff;
+    }
+
+    .shot h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      line-height: 1.3;
+    }
+
+    .shot p {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .link-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .link-card {
+      padding: 12px;
+      border-radius: 16px;
+      background: #fbfaf8;
+      border: 1px solid var(--line);
+      min-height: 86px;
+    }
+
+    .link-card strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .link-card span,
+    .link-card a {
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+
+    .note {
+      margin: 10px 0 0;
+      color: var(--ink-3);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .footer {
+      margin-top: 14px;
+      padding: 10px 2px 0;
+      color: var(--ink-3);
+      font-size: 10.5px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="cover">
+      <div>
+        <div class="badge">AI Open Week · 职场提效赛道</div>
+        <h1>超出预期<br>职场三件套</h1>
+        <p class="subtitle">一套把会议素材、上级标准、文档审查和汇报呈现串起来的 AI Skill 工作流。目标不是多写几页材料，而是让每一次重要汇报更接近“上级真正想看的样子”。</p>
+      </div>
+      <aside class="hero-card">
+        <h2>创意题目</h2>
+        <div class="flow">
+          <div class="flow-row">
+            <div class="flow-label">理解预期</div>
+            <div><strong>会议记录 → 上级画像</strong><p>用 AI 延伸注意力，把隐性标准沉淀下来。</p></div>
+          </div>
+          <div class="flow-row">
+            <div class="flow-label">符合预期</div>
+            <div><strong>待汇报材料 → 审查建议</strong><p>用画像预判追问，清掉低级错误。</p></div>
+          </div>
+          <div class="flow-row">
+            <div class="flow-label">超出预期</div>
+            <div><strong>改进方案 → HTML 汇报</strong><p>用稳定组件把内容变成可汇报页面。</p></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section">
+      <div class="section-title">
+        <h2>一、解决的痛点问题 / 创造了什么价值</h2>
+        <span class="limit">93 字 / 100 字以内</span>
+      </div>
+      <p class="body-text">职场汇报最痛的是标准不可见：会议里漏掉上级隐性判断，写方案靠猜，会上被追问后返工。三件套把会议沉淀为画像，再审查方案并生成稳定汇报，预计准备时间 7h→3h，一次过审率 30%→70%。</p>
+      <div class="metrics">
+        <div class="metric"><div class="metric-num">7h→3h</div><p>单次重要汇报准备时间预计节省约 57%。</p></div>
+        <div class="metric"><div class="metric-num">30%→75%</div><p>上级追问预判命中率从经验猜测转为画像驱动。</p></div>
+        <div class="metric"><div class="metric-num">8-12→1-3</div><p>文档不达标项显著减少，减少会上返工。</p></div>
+        <div class="metric"><div class="metric-num">30%→70%</div><p>一次过审率提升，会议时间回到真正决策。</p></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">
+        <h2>二、解决方式 / 方案</h2>
+        <span class="limit">265 字 / 300 字以内</span>
+      </div>
+      <p class="body-text solution">方案由三个可独立调用、也可串联的 Skill 组成：「理解预期」读取一次或多次会议记录，提炼会议方法论并沉淀 6 维度上级画像；「符合预期」加载画像，从上级视角审查待汇报方案，输出高概率追问、不达标项、修改优先级，并可生成改进版方案；「超出预期」把改进后的内容按组件库和设计 token 转成 HTML 汇报。三者通过 Markdown/HTML 文件衔接，既能冷启动使用通用画像，也能随会议素材增量更新；批量处理有文件锁、状态机和原子写入，HTML 端有 88 个组件、3 套骨架和校验脚本，保证输出可复用、可解释、可持续迭代。</p>
+    </section>
+
+    <section class="section">
+      <div class="section-title">
+        <h2>三、Demo</h2>
+        <span class="limit">截图证据 + 本地可打开文件</span>
+      </div>
+      <div class="demo-grid">
+        <div class="shot">
+          <img src="assets/01-project-intro.png" alt="项目介绍演示截图">
+          <div>
+            <h3>项目介绍演示</h3>
+            <p>根目录 `01-项目介绍演示.html` 展示项目定位、三层能力、6 维度画像和工程资产，适合评委快速了解整体价值。</p>
+          </div>
+        </div>
+        <div class="shot">
+          <img src="assets/02-workflow.png" alt="三个 Skill 调用流程截图">
+          <div>
+            <h3>三个 Skill 调用流程</h3>
+            <p>根目录 `02-三个Skill调用流程.html` 还原用户如何上传会议记录、待汇报方案和改进稿，并依次调用三个 Skill。</p>
+          </div>
+        </div>
+        <div class="shot">
+          <img src="assets/03-final-report.png" alt="最终 HTML 汇报截图">
+          <div>
+            <h3>最终 HTML 汇报</h3>
+            <p>`Demo材料/07-AI输出材料-超出预期-HTML汇报.html` 是第三件套生成的最终汇报页，用组件化方式呈现结论、证据、取舍和风险。</p>
+          </div>
+        </div>
+      </div>
+      <p class="note">完整证据链见 `Demo材料/01-07`：模拟基础材料、AI 输出画像、会议方法论、审查建议、改进方案和最终 HTML 汇报均已随提交包提供。</p>
+    </section>
+
+    <section class="section">
+      <div class="section-title">
+        <h2>四、参考链接</h2>
+        <span class="limit">SkillsHub / GitHub / 讨论区稿件</span>
+      </div>
+      <div class="link-grid">
+        <div class="link-card">
+          <strong>理解预期 Skill</strong>
+          <a href="https://skillshub.intra.xiaojukeji.com/skill/manager-expectation-profilerskill">https://skillshub.intra.xiaojukeji.com/skill/manager-expectation-profilerskill</a>
+        </div>
+        <div class="link-card">
+          <strong>符合预期 Skill</strong>
+          <a href="https://skillshub.intra.xiaojukeji.com/skill/manager-alignment-reviewerskill">https://skillshub.intra.xiaojukeji.com/skill/manager-alignment-reviewerskill</a>
+        </div>
+        <div class="link-card">
+          <strong>超出预期 Skill</strong>
+          <a href="https://skillshub.intra.xiaojukeji.com/skill/executive-html-report-builderskill">https://skillshub.intra.xiaojukeji.com/skill/executive-html-report-builderskill</a>
+        </div>
+        <div class="link-card">
+          <strong>GitHub 项目包</strong>
+          <a href="https://github.com/bi-boo/workplace-skill-suite">https://github.com/bi-boo/workplace-skill-suite</a>
+        </div>
+      </div>
+      <p class="note">AI 讨论区介绍稿已准备在提交包 `内部材料/职场三件套-内网介绍文章.md`，正式发布后可替换为帖子链接。</p>
+    </section>
+
+    <div class="footer">
+      <span>创意题目：超出预期 — 职场三件套</span>
+      <span>PDF 生成日期：2026-05-15</span>
+    </div>
+  </main>
+</body>
+</html>
